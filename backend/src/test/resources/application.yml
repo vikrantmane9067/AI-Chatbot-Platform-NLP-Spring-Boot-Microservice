@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    # H2 with MySQL compatibility mode — clean single-line URL for H2 2.2.x
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    # Omit database-platform — H2Dialect is auto-detected (avoids deprecation warning)
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=100,expireAfterWrite=60s
+
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  nlp:
+    base-url: http://localhost:8000
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2000
+  chat:
+    context-window-size: 5
+    max-response-length: 2000

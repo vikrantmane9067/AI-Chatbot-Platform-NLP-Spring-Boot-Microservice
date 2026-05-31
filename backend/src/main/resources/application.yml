@@ -1,0 +1,100 @@
+# ============================================================
+#  AI Chatbot Backend — application.yml
+# ============================================================
+
+spring:
+  application:
+    name: ai-chatbot-backend
+
+  # ── DataSource / HikariCP ───────────────────────────────
+  datasource:
+    url: jdbc:mysql://localhost:3306/chatbot_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
+    username: chatbot_user
+    password: chatbot_pass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      # Pool sizing
+      minimum-idle: 5
+      maximum-pool-size: 20
+      # Connection lifecycle
+      idle-timeout: 300000          # 5 min — remove idle connections
+      max-lifetime: 1800000         # 30 min — rotate connections
+      connection-timeout: 30000     # 30 s  — fail fast if pool exhausted
+      keepalive-time: 60000         # 60 s  — keep idle connections alive
+      # Diagnostics
+      pool-name: ChatbotHikariPool
+      leak-detection-threshold: 60000  # warn if connection held > 60 s
+
+  # ── JPA / Hibernate ─────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: validate             # Schema managed by init.sql
+    show-sql: false
+    open-in-view: false              # Avoid lazy-loading pitfalls
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 25
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 16
+
+  # ── Cache (Caffeine) ─────────────────────────────────────
+  cache:
+    type: caffeine
+    caffeine:
+      # intent-cache: cache NLP intent results 10 min, max 1000 entries
+      spec: maximumSize=1000,expireAfterWrite=600s
+
+  # ── Jackson ─────────────────────────────────────────────
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+# ── Server ──────────────────────────────────────────────────
+server:
+  port: 8080
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain
+    min-response-size: 1024
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ── Actuator ────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,caches
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── App-specific properties ──────────────────────────────────
+app:
+  nlp:
+    base-url: http://localhost:8000   # overridden to http://nlp:8000 in Docker
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+  chat:
+    context-window-size: 10          # last N messages fed as context to NLP
+    max-response-length: 2000        # truncate bot responses above this
+
+---
+# ── Docker profile overrides ──────────────────────────────────
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mysql://mysql:3306/chatbot_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+app:
+  nlp:
+    base-url: http://nlp:8000

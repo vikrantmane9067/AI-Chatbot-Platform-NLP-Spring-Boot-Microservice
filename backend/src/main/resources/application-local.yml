@@ -1,0 +1,63 @@
+# ============================================================
+#  LOCAL DEVELOPMENT PROFILE — No MySQL / No Docker needed
+#  Activated with: --spring.profiles.active=local
+# ============================================================
+
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  # ── H2 file-based DB (persists between restarts) ─────────
+  datasource:
+    url: jdbc:h2:file:./data/chatbot_db;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 5
+      pool-name: ChatbotLocalPool
+
+  # ── H2 web console (open http://localhost:8080/h2-console) ─
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ── JPA — auto-create schema from entities ───────────────
+  jpa:
+    hibernate:
+      ddl-auto: update          # creates tables if missing, non-destructive
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 10
+
+  # ── Cache ────────────────────────────────────────────────
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=300s
+
+  # ── Jackson ─────────────────────────────────────────────
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+# ── App config (NLP points to local Python service) ─────────
+app:
+  nlp:
+    base-url: http://localhost:8000
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+  chat:
+    context-window-size: 10
+    max-response-length: 2000

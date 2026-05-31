@@ -1,0 +1,27 @@
+#!/bin/sh
+# Maven Wrapper Script
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.
+
+set -e
+
+# Determine the script's directory
+MAVEN_WRAPPER_JAR="$(dirname "$0")/.mvn/wrapper/maven-wrapper.jar"
+MAVEN_WRAPPER_PROPERTIES="$(dirname "$0")/.mvn/wrapper/maven-wrapper.properties"
+
+if [ -f "$MAVEN_WRAPPER_PROPERTIES" ]; then
+  # Read distribution URL
+  distributionUrl=$(grep "distributionUrl" "$MAVEN_WRAPPER_PROPERTIES" | sed 's/distributionUrl=//')
+fi
+
+# Use system maven if wrapper jar not present
+if ! [ -f "$MAVEN_WRAPPER_JAR" ]; then
+  if command -v mvn >/dev/null 2>&1; then
+    exec mvn "$@"
+  else
+    echo "Error: mvn not found and maven-wrapper.jar is missing."
+    exit 1
+  fi
+fi
+
+exec java -jar "$MAVEN_WRAPPER_JAR" "$@"
